@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Path Traversal Learning Lab</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        p, li {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        ul {
+            margin-left: 20px;
+        }
+        .endpoint {
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+        .endpoint strong {
+            color: #333;
+        }
+        .url {
+            background: #e8e8e8;
+            padding: 8px 12px;
+            border-radius: 4px;
+            display: inline-block;
+            margin: 5px 0;
+            word-break: break-all;
+        }
+        .vulnerable {
+            border-left-color: #e74c3c;
+            background: #fdeaea;
+        }
+        .secure {
+            border-left-color: #27ae60;
+            background: #eafaf1;
+        }
+        .info-box {
+            background: #e3f2fd;
+            border: 2px solid #2196F3;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .info-box strong {
+            color: #1976D2;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 5px 10px 0;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #764ba2;
+        }
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        .output {
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+            min-height: 100px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        .success {
+            border-left: 4px solid #27ae60;
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+        .error {
+            border-left: 4px solid #e74c3c;
+            background: #fadbd8;
+            color: #e74c3c;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .tab-btn {
+            background: transparent;
+            color: #666;
+            border: none;
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-size: 1em;
+        }
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 Path Traversal Attack Lab</h1>
+        <p class="subtitle">Learn about path traversal vulnerabilities safely</p>
+
+        <div class="section">
+            <h2>📚 What is Path Traversal?</h2>
+            <p>
+                <strong>Path Traversal</strong> (also called Directory Traversal) is a security vulnerability that allows attackers to 
+                access files and directories outside the intended directory on a web server. Attackers use special characters like 
+                <code>../</code> (dot-dot-slash) to navigate the file system.
+            </p>
+            <div class="info-box">
+                <strong>🚨 Impact:</strong> An attacker could read sensitive files like configuration files, credentials, 
+                private data, or even system files that shouldn't be publicly accessible.
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔍 Try It Yourself</h2>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('vulnerable')">Vulnerable Endpoint</button>
+                <button class="tab-btn" onclick="switchTab('secure')">Secure Endpoint</button>
+            </div>
+
+            <div id="vulnerable" class="tab-content active">
+                <div class="endpoint vulnerable">
+                    <strong>❌ VULNERABLE:</strong> /download?file=&lt;filename&gt;
+                </div>
+                <p>This endpoint has NO protection against path traversal attacks. Try accessing files outside the public directory!</p>
+                
+                <div class="info-box">
+                    <strong>Try these attacks:</strong>
+                    <ul>
+                        <li>
+                            <button onclick="testVulnerable('public/welcome.txt')">Read: welcome.txt</button>
+                            <div class="url">/download?file=public/welcome.txt</div>
+                        </li>
+                        <li>
+                            <button onclick="testVulnerable('../sensitive/credentials.txt')">Attack: Read credentials.txt</button>
+                            <div class="url">/download?file=../sensitive/credentials.txt</div>
+                        </li>
+                        <li>
+                            <button onclick="testVulnerable('../../etc/hostname')">Advanced: Read system file</button>
+                            <div class="url">/download?file=../../etc/hostname</div>
+                        </li>
+                    </ul>
+                </div>
+                <div id="vulnerable-output" class="output"></div>
+            </div>
+
+            <div id="secure" class="tab-content">
+                <div class="endpoint secure">
+                    <strong>✅ SECURE:</strong> /download-safe?file=&lt;filename&gt;
+                </div>
+                <p>This endpoint is protected against path traversal attacks. Try the same attacks - they will be blocked!</p>
+                
+                <div class="info-box">
+                    <strong>Try these requests:</strong>
+                    <ul>
+                        <li>
+                            <button onclick="testSecure('public/welcome.txt')">Read: welcome.txt</button>
+                            <div class="url">/download-safe?file=public/welcome.txt</div>
+                        </li>
+                        <li>
+                            <button onclick="testSecure('../sensitive/credentials.txt')">Blocked Attack: ../sensitive/credentials.txt</button>
+                            <div class="url">/download-safe?file=../sensitive/credentials.txt</div>
+                        </li>
+                    </ul>
+                </div>
+                <div id="secure-output" class="output"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🛡️ How to Fix Path Traversal</h2>
+            <p><strong>Key Security Practices:</strong></p>
+            <ul>
+                <li><strong>Path Normalization:</strong> Use <code>path.normalize()</code> to resolve <code>../</code> sequences</li>
+                <li><strong>Path Validation:</strong> Verify the resolved path is within the allowed directory</li>
+                <li><strong>Whitelist Approach:</strong> Only allow access to predefined files</li>
+                <li><strong>Input Validation:</strong> Reject paths containing <code>..</code> or other suspicious patterns</li>
+            </ul>
+            <div class="code-block">
+// SECURE Example:
+const filepath = path.normalize(path.join(BASE_DIR, userInput));
+if (!filepath.startsWith(BASE_DIR)) {
+  return res.status(403).json({ error: 'Access denied' });
+}
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📖 Learning Resources</h2>
+            <ul>
+                <li><strong>OWASP:</strong> Path Traversal is part of the OWASP Top 10</li>
+                <li><strong>CWE-22:</strong> Improper Limitation of a Pathname to a Restricted Directory</li>
+                <li><strong>Best Practice:</strong> Always validate and sanitize user input before file operations</li>
+            </ul>
+        </div>
+
+        <div class="section info-box">
+            <strong>💡 Pro Tip:</strong> Open the browser's Developer Tools (F12) and check the Network tab to see the exact requests being made!
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function testVulnerable(filename) {
+            const outputDiv = document.getElementById('vulnerable-output');
+            outputDiv.innerHTML = '<p style="color: #666;">Loading...</p>';
+
+            fetch(`/download?file=${encodeURIComponent(filename)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        outputDiv.innerHTML = `<div class="error"><strong>Error:</strong> ${data.error}</div>`;
+                    } else {
+                        outputDiv.innerHTML = `
+                            <div class="success">
+                                <strong>✅ File Retrieved:</strong> ${data.filename}<br>
+                                <br>
+                                <strong>Content:</strong><br>
+                                <pre>${data.content}</pre>
+                            </div>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    outputDiv.innerHTML = `<div class="error"><strong>Error:</strong> ${error.message}</div>`;
+                });
+        }
+
+        function testSecure(filename) {
+            const outputDiv = document.getElementById('secure-output');
+            outputDiv.innerHTML = '<p style="color: #666;">Loading...</p>';
+
+            fetch(`/download-safe?file=${encodeURIComponent(filename)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        outputDiv.innerHTML = `<div class="error"><strong>🛡️ Blocked:</strong> ${data.error}</div>`;
+                    } else {
+                        outputDiv.innerHTML = `
+                            <div class="success">
+                                <strong>✅ File Retrieved:</strong> ${data.filename}<br>
+                                <strong>Note:</strong> ${data.note}<br>
+                                <br>
+                                <strong>Content:</strong><br>
+                                <pre>${data.content}</pre>
+                            </div>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    outputDiv.innerHTML = `<div class="error"><strong>Error:</strong> ${error.message}</div>`;
+                });
+        }
+    </script>
+</body>
+</html>

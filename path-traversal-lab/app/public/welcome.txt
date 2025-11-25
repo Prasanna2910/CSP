@@ -1,0 +1,10 @@
+Welcome to the Path Traversal Learning Lab!
+
+This is a legitimate file in the public directory.
+You can access this file normally by requesting:
+  /download?file=public/welcome.txt
+
+Try using path traversal to access sensitive files outside this directory!
+Hint: Use ../ to go up directories
+
+Good luck with the lab! 🎓

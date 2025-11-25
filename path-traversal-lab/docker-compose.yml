@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  # Vulnerable Web Application
+  vulnerable-app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: path-traversal-lab-app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+    networks:
+      - lab-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/info"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    volumes:
+      - ./app/public:/app/public:ro
+      - ./app/sensitive:/app/sensitive:ro
+
+  # Attacker Box with Testing Tools
+  attacker-box:
+    build:
+      context: ./attacker
+      dockerfile: Dockerfile
+    container_name: path-traversal-lab-attacker
+    networks:
+      - lab-network
+    environment:
+      - TARGET_URL=http://vulnerable-app:3000
+    stdin_open: true
+    tty: true
+    depends_on:
+      vulnerable-app:
+        condition: service_healthy
+    volumes:
+      - ./attacker/scripts:/tools/scripts:ro
+      - ./attacker/output:/tools/output
+
+networks:
+  lab-network:
+    driver: bridge
+
+volumes:
+  app-data:
